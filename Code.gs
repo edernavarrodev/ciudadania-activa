@@ -10,10 +10,9 @@
  * 5. Pega esa URL en config.js (ENDPOINT) del sitio web.
  *
  * CLAVES DEL PANEL (personas autorizadas a ver el listado):
- *   En Apps Script: ⚙ Configuración del proyecto > Propiedades de la secuencia de comandos > Agregar.
- *     Propiedad: CLAVE_NombreDeLaPersona   (ej. CLAVE_Coordinador_Uribia)
- *     Valor:     una clave larga y difícil de adivinar (ej. maicao-7Kq2-verde-91)
- *   Para quitarle el acceso a alguien, borra su propiedad. No hay que volver a implementar.
+ *   En la pestaña "Claves" de esta hoja (se puede editar desde la app del celular):
+ *     Nombre | Clave | Activa      ej.  Coordinador Uribia | maicao-7Kq2-verde-91 | Sí
+ *   Para quitarle el acceso a alguien, pon "No" en Activa o borra su fila.
  *
  * Si cambias este código: Implementar > Administrar implementaciones > ✏ > Versión: Nueva > Implementar.
  */
@@ -72,6 +71,16 @@ function doGet(e) {
 
 function autorizado_(clave) {
   if (clave.length < 6) return null;
+  // 1) Pestaña "Claves" de la hoja: columnas Nombre | Clave | Activa (Sí/No). Se puede editar desde la app del celular.
+  const ks = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Claves');
+  if (ks && ks.getLastRow() > 1) {
+    const rows = ks.getRange(2, 1, ks.getLastRow() - 1, 3).getValues();
+    for (const r of rows) {
+      const activa = String(r[2]).trim().toLowerCase();
+      if (String(r[1]).trim() === clave && activa !== 'no') return String(r[0]).trim() || 'Autorizado';
+    }
+  }
+  // 2) Alternativa: propiedades del script llamadas CLAVE_Nombre
   const props = PropertiesService.getScriptProperties().getProperties();
   for (const k in props) {
     if (k.indexOf('CLAVE_') === 0 && props[k] === clave) return k.slice(6).replace(/_/g, ' ');

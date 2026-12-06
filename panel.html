@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel de inscritos · Ciudadanía Activa</title>
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<style>
+/* Panel privado de consulta: sobrio, legible, la tabla manda. */
+:root{color-scheme:light;--navy:#13287a;--azul:#1d5bd8;--azul2:#e8effc;--ama:#f7c400;--verde:#2a9d3a;--rojo:#e1261c;--bg2:#f5f7fc;--ink:#101a3d;--mut:#4b5677;--line:#dbe1ef}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg2);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Montserrat,sans-serif;color:var(--navy);margin:0 0 .4em;line-height:1.1}h1{font-size:clamp(24px,3vw,32px);font-weight:900}h2{font-size:18px;font-weight:800}
+.tri{height:6px;background:linear-gradient(90deg,var(--ama) 0 33.3%,var(--azul) 33.3% 66.6%,var(--rojo) 66.6%)}
+.top{background:#fff;border-bottom:1px solid var(--line)}.top .in{max-width:1240px;margin:0 auto;padding:10px max(4vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top img{width:190px}.top .who{margin-left:auto;font-weight:700;color:var(--mut);font-size:14px}
+main{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:0;border-radius:999px;font:800 14px Montserrat,sans-serif;cursor:pointer;background:var(--azul);color:#fff}
+.btn.sec{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ama);outline-offset:2px}
+input,select{font:16px "Nunito Sans",sans-serif;border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:8px 12px;background:#fff;color:var(--ink)}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+#login{max-width:440px;margin:6vh auto 0;text-align:center}#login img{width:220px}#login input{width:100%;margin:14px 0}
+#login .err{color:var(--rojo);font-weight:700;min-height:1.4em}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+.kpi b{display:block;font:900 clamp(28px,4vw,40px)/1 Montserrat,sans-serif;color:var(--navy)}.kpi span{color:var(--mut);font-size:14px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px;margin:8px 0}
+.bar i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--azul2);overflow:hidden}.bar i::after{content:"";display:block;height:100%;width:var(--w);background:var(--c,var(--azul))}
+.bar b{font-variant-numeric:tabular-nums}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.tools input{flex:1 1 220px}
+.scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:18px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}th{position:sticky;top:0;background:var(--navy);color:#fff;font:700 13px Montserrat,sans-serif}
+tbody tr:nth-child(even){background:#fafbfe}
+.muted{color:var(--mut);font-size:14px}.demo{background:#fff6d6;border:1px solid #f0d676;border-radius:12px;padding:10px 14px;font-size:14px;margin-top:12px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="tri"></div>
+<div class="top"><div class="in"><img src="img/logo-horizontal.png" alt="Ciudadanía Activa"><span class="who" id="who"></span><button class="btn sec" id="salir" hidden>Salir</button></div></div>
+<main>
+ <section id="login" class="box">
+  <img src="img/logo.png" alt="">
+  <h1>Panel de inscritos</h1>
+  <p class="muted">Acceso solo para personas autorizadas por la coordinación del movimiento.</p>
+  <form id="lf"><input id="clave" type="password" autocomplete="current-password" placeholder="Escribe tu clave de acceso" aria-label="Clave de acceso"><button class="btn" style="width:100%">Entrar</button></form>
+  <p class="err" id="lerr" role="alert"></p>
+ </section>
+
+ <section id="panel" hidden>
+  <h1>Inscritos en Ciudadanía Activa</h1>
+  <p class="muted" id="gen"></p>
+  <div class="kpis">
+   <div class="box kpi"><b id="k1">0</b><span>Inscritos en total</span></div>
+   <div class="box kpi"><b id="k2">0</b><span>En Maicao</span></div>
+   <div class="box kpi"><b id="k3">0</b><span>Últimos 7 días</span></div>
+   <div class="box kpi"><b id="k4">0</b><span>Barrios y comunidades</span></div>
+  </div>
+  <div class="grid">
+   <div class="box"><h2>Por municipio</h2><div id="g1"></div></div>
+   <div class="box"><h2>Por actividad económica</h2><div id="g2"></div></div>
+   <div class="box"><h2>Barrios con más inscritos</h2><div id="g3"></div></div>
+  </div>
+  <div class="tools">
+   <input id="q" type="search" placeholder="Buscar por nombre, documento, celular o barrio" aria-label="Buscar">
+   <select id="fm" aria-label="Filtrar por municipio"></select>
+   <select id="fc" aria-label="Filtrar por actividad"></select>
+   <button class="btn" id="xls">Descargar Excel</button>
+   <button class="btn sec" id="rec">Actualizar</button>
+  </div>
+  <p class="muted" id="cnt"></p>
+  <div class="scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+ </section>
+</main>
+
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const CONFIG = window.CA_CONFIG || {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const DEMO = !CONFIG.ENDPOINT && location.hash === "#demo";
+let DATA = null;
+
+function sample() {   // datos de ejemplo solo para ver el panel (#demo)
+  const n = ["Ana Pushaina", "Luis Epiayú", "María Uriana", "José Gómez", "Rosa Ipuana", "Carlos Brito", "Yuleidis Pana", "Andrés Mejía"];
+  const b = ["San José", "Los Olivos", "El Carmen", "Centro", "La Floresta", "Villa Inés"], m = ["Maicao", "Maicao", "Maicao", "Uribia", "Manaure"];
+  const a = [["Comercio popular", "Tienda o pequeño establecimiento"], ["Servicios y oficios", "Transporte de pasajeros"], ["Producción y manufactura", "Confecciones y modistería"], ["Emprendimiento y economía digital", "Ventas por internet o redes sociales"], ["Comercio popular", "Comerciante / colmenero(a)"]];
+  const filas = Array.from({ length: 36 }, (_, i) => { const [nm, ap] = n[i % 8].split(" "), x = a[i % 5], d = new Date(Date.now() - i * 864e5 * .6);
+    return [d.toISOString().slice(0, 10) + " 10:" + String(10 + i % 50).padStart(2, "0"), nm, ap, "CC", String(1120000000 + i * 7391), "300" + String(1234567 + i * 113), "", m[i % 5], b[i % 6], x[0], x[1], "Voluntariado", "Sí"]; });
+  return { ok: true, quien: "Ejemplo", columnas: ["Fecha registro", "Nombres", "Apellidos", "Tipo doc", "Documento", "Celular", "Correo", "Municipio", "Barrio / comunidad", "Categoría económica", "Actividad", "Participación", "Autorización datos"], filas, generado: new Date().toISOString() };
+}
+
+async function load(clave) {
+  if (DEMO) return sample();
+  if (!CONFIG.ENDPOINT) throw new Error("El registro aún no está configurado (falta ENDPOINT en config.js).");
+  const r = await fetch(CONFIG.ENDPOINT + "?accion=listado&clave=" + encodeURIComponent(clave));
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error === "clave" ? "Clave incorrecta." : "No se pudo consultar el listado.");
+  return j;
+}
+
+async function enter(clave) {
+  $("lerr").textContent = "Consultando…";
+  try {
+    DATA = await load(clave);
+    try { sessionStorage.setItem("ca_clave", clave); } catch {}
+    $("login").hidden = true; $("panel").hidden = false; $("salir").hidden = false;
+    $("who").textContent = "Acceso: " + DATA.quien;
+    $("lerr").textContent = ""; setup(); draw();
+  } catch (e) { $("lerr").textContent = e.message || "No se pudo conectar."; }
+}
+$("lf").addEventListener("submit", e => { e.preventDefault(); const c = $("clave").value.trim(); if (c) enter(c); });
+$("salir").addEventListener("click", () => { try { sessionStorage.removeItem("ca_clave"); } catch {} location.reload(); });
+$("rec").addEventListener("click", () => { let c = ""; try { c = sessionStorage.getItem("ca_clave") || ""; } catch {} enter(c); });
+
+const COL = n => DATA.columnas.indexOf(n);
+function counts(rows, i) { const m = new Map(); rows.forEach(r => { const k = r[i] || "Sin dato"; m.set(k, (m.get(k) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1]); }
+function bars(el, list, color) {
+  const max = Math.max(1, ...list.map(x => x[1]));
+  $(el).innerHTML = list.length ? list.map(([k, v]) => `<div class="bar" style="--w:${(v / max * 100).toFixed(1)}%;--c:${color}"><span>${esc(k)}</span><b>${v}</b><i></i></div>`).join("") : '<p class="muted">Sin datos todavía.</p>';
+}
+function setup() {
+  const opt = (lbl, list) => `<option value="">${lbl}</option>` + list.map(([k]) => `<option>${esc(k)}</option>`).join("");
+  $("fm").innerHTML = opt("Todos los municipios", counts(DATA.filas, COL("Municipio")));
+  $("fc").innerHTML = opt("Todas las actividades", counts(DATA.filas, COL("Categoría económica")));
+  $("th").innerHTML = "<tr>" + DATA.columnas.slice(0, -1).map(c => `<th>${esc(c)}</th>`).join("") + "</tr>";
+  $("gen").textContent = "Actualizado: " + new Date(DATA.generado).toLocaleString("es-CO") + (DEMO ? " · datos de ejemplo" : "");
+}
+function filtered() {
+  const q = $("q").value.trim().toLowerCase(), fm = $("fm").value, fc = $("fc").value;
+  return DATA.filas.filter(r => (!fm || r[COL("Municipio")] === fm) && (!fc || r[COL("Categoría económica")] === fc) && (!q || r.join(" ").toLowerCase().includes(q)));
+}
+function draw() {
+  const all = DATA.filas, rows = filtered(), wk = Date.now() - 7 * 864e5;
+  $("k1").textContent = all.length;
+  $("k2").textContent = all.filter(r => r[COL("Municipio")] === "Maicao").length;
+  $("k3").textContent = all.filter(r => Date.parse(String(r[0]).replace(" ", "T")) >= wk).length;
+  $("k4").textContent = new Set(all.map(r => String(r[COL("Barrio / comunidad")]).trim().toLowerCase())).size;
+  bars("g1", counts(rows, COL("Municipio")), "var(--azul)");
+  bars("g2", counts(rows, COL("Categoría económica")), "var(--verde)");
+  bars("g3", counts(rows, COL("Barrio / comunidad")).slice(0, 8), "var(--ama)");
+  $("cnt").textContent = rows.length === all.length ? `${all.length} inscritos` : `${rows.length} de ${all.length} inscritos con este filtro`;
+  $("tb").innerHTML = rows.slice().reverse().map(r => "<tr>" + r.slice(0, -1).map(v => `<td>${esc(v)}</td>`).join("") + "</tr>").join("");
+}
+["q", "fm", "fc"].forEach(id => $(id).addEventListener("input", () => DATA && draw()));
+$("xls").addEventListener("click", () => {
+  if (!window.XLSX) return alertMsg("No se pudo cargar el generador de Excel.");
+  const ws = XLSX.utils.aoa_to_sheet([DATA.columnas, ...filtered()]);
+  ws["!cols"] = DATA.columnas.map(c => ({ wch: Math.max(12, c.length + 4) }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Inscritos");
+  XLSX.writeFile(wb, "Inscritos-Ciudadania-Activa-" + new Date().toLocaleDateString("es-CO").replace(/\//g, "-") + ".xlsx");
+});
+function alertMsg(t) { $("cnt").textContent = t; }
+
+if (DEMO) { $("lerr").textContent = "Vista de ejemplo: escribe cualquier clave."; }
+let saved = ""; try { saved = sessionStorage.getItem("ca_clave") || ""; } catch {}
+if (saved) enter(saved);
+}
+</script>
+</body>
+</html>

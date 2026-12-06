@@ -167,19 +167,30 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
 
 <style>
 .mv{background:var(--bg2)}.mv .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
-.mv article{padding:clamp(26px,4vw,44px);border-radius:24px;color:#fff}.mv article:first-child{background:var(--navy)}.mv article:last-child{background:var(--azul)}
-.mv h2{color:#fff}.mv p{margin:0 0 1em;opacity:.95}.mv .big{font:800 clamp(19px,2.2vw,24px)/1.25 Montserrat,sans-serif;color:var(--ama);opacity:1;margin:0}
+.mv article{padding:clamp(22px,4vw,44px);border-radius:24px;color:#fff;display:flex;flex-direction:column;gap:14px}.mv article:first-child{background:var(--navy)}.mv article:last-child{background:var(--azul)}
+.mv .lbl{align-self:flex-start;font:800 13px Montserrat,sans-serif;letter-spacing:.06em;background:var(--ama);color:var(--navy);padding:5px 14px;border-radius:999px;margin:0}
+.mv h2{color:#fff;font-size:clamp(22px,2.6vw,30px);font-weight:900;line-height:1.18;margin:0}
+.mv h2 em{font-style:normal;color:var(--ama)}.mv article:last-child h2 em{color:#ffe27a}
+.mv p{margin:0;font-size:16px;line-height:1.55;opacity:.92}
+.mv ul{list-style:none;margin:4px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.22);display:grid;gap:10px}
+.mv li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;font-weight:600;font-size:15.5px;line-height:1.4}
+.mv li::before{content:"";width:20px;height:20px;border-radius:50%;background:var(--ama);margin-top:1px;
+ -webkit-mask:radial-gradient(circle,#000 0 4px,transparent 4.5px),linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 @media(max-width:820px){.mv .wrap{grid-template-columns:1fr}}
 </style>
 <section class="band mv" id="mision"><div class="wrap">
- <article><h2>Misión</h2>
-  <p>Organizar, representar y fortalecer la participación de las comunidades, especialmente de quienes hacen parte de la economía popular, para convertir sus necesidades, propuestas y capacidades en políticas públicas y acciones concretas de desarrollo territorial.</p>
-  <p>Construiremos mecanismos permanentes para que las comunidades participen en los planes de desarrollo, sigan su ejecución, ejerzan control social y exijan transparencia.</p>
-  <p class="big">Transformar la inconformidad en organización, la organización en participación y la participación en poder ciudadano.</p></article>
- <article><h2>Visión</h2>
-  <p>Ser una fuerza política y ciudadana líder en La Guajira, con especial presencia en Maicao, Uribia y Manaure, que represente de manera permanente a las comunidades e impulse un desarrollo basado en la economía popular, la participación democrática y la inclusión social.</p>
-  <p>Territorios donde quienes trabajan en la economía popular sean reconocidos como actores fundamentales del desarrollo, no solo como población vulnerable.</p>
-  <p class="big">Que la gente no sea convocada solo para votar, sino para gobernar, participar, proponer y decidir.</p></article>
+ <article>
+  <p class="lbl">MISIÓN</p>
+  <h2>Transformar la inconformidad en organización, la organización en participación y la participación en <em>poder ciudadano.</em></h2>
+  <p>Organizamos, representamos y fortalecemos la participación de las comunidades, en especial de la economía popular, para convertir sus necesidades y propuestas en políticas públicas y acciones concretas.</p>
+  <ul><li>Participar en la construcción de los planes de desarrollo</li><li>Hacer seguimiento a su ejecución</li><li>Control social y transparencia en los recursos públicos</li></ul>
+ </article>
+ <article>
+  <p class="lbl">VISIÓN</p>
+  <h2>Que la gente no sea convocada solo para votar, sino para <em>gobernar, participar, proponer y decidir.</em></h2>
+  <p>Ser una fuerza política y ciudadana líder en La Guajira, con presencia en Maicao, Uribia y Manaure, que represente de manera permanente a las comunidades.</p>
+  <ul><li>Economía popular reconocida como motor del desarrollo, no solo como población vulnerable</li><li>Participación democrática e inclusión social</li><li>Gobiernos abiertos a las comunidades</li></ul>
+ </article>
 </div></section>
 
 <style>

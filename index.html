@@ -96,7 +96,9 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
 <style>
 .eco{background:var(--bg2)}
 .hook{background:var(--navy);color:#fff;border-radius:26px;padding:clamp(28px,5vw,56px);position:relative;overflow:hidden;margin-bottom:clamp(36px,5vw,60px)}
-.hook::after{content:"";position:absolute;right:-90px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#ffd84d,#f7b500);opacity:.9}
+.hook::after{content:"";position:absolute;right:-110px;top:-110px;width:280px;height:280px;border-radius:50%;border:22px solid var(--ama);opacity:.7;pointer-events:none}
+.hook::before{content:"";position:absolute;inset:auto 0 0 0;height:8px;background:linear-gradient(90deg,var(--ama) 0 33.3%,var(--azul) 33.3% 66.6%,var(--rojo) 66.6%)}
+@media(max-width:600px){.hook::after{display:none}}
 .hook p{position:relative;z-index:1;margin:0;max-width:24ch;font:900 clamp(28px,4.6vw,50px)/1.1 Montserrat,sans-serif}
 .hook p span{display:block}.hook p span:nth-child(1){color:#fff}.hook p span:nth-child(2){color:var(--ama)}.hook p span:nth-child(3){color:#8fb3ff}
 .hook small{position:relative;z-index:1;display:block;margin-top:18px;font-size:17px;opacity:.85;max-width:52ch}

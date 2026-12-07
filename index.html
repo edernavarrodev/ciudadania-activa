@@ -175,7 +175,7 @@ fieldset{border:0;padding:0;margin:0 0 16px}
 .chips label:has(input:checked){border-color:var(--azul);background:var(--azul2)}
 .consent{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;font-size:14px;color:var(--mut);background:var(--bg2);border-radius:12px;padding:14px;margin:6px 0 20px}
 .consent input{width:22px;height:22px;min-height:0;margin-top:2px;accent-color:var(--azul)}
-.err{color:var(--rojo);font-size:14px;font-weight:600}.invalid{border-color:var(--rojo)!important}
+.err{color:var(--rojo);font-size:14px;font-weight:600}.ferr{color:var(--rojo);font-size:13.5px;font-weight:600}.ferr:empty{display:none}.invalid{border-color:var(--rojo)!important}
 .send{width:100%;font-size:18px;min-height:56px}.send:disabled{opacity:.6;cursor:wait}
 .ok{display:none;text-align:center;padding:10px 0}.ok img{width:220px}.ok h3{font-size:28px;margin-top:8px}
 .note{font-size:13px;color:var(--mut);margin-top:12px;text-align:center}
@@ -187,22 +187,22 @@ fieldset{border:0;padding:0;margin:0 0 16px}
  <div class="form">
   <form id="frm" novalidate>
    <div class="row">
-    <div class="f"><label for="nombres">Nombres <span class="req">*</span></label><input id="nombres" name="nombres" autocomplete="given-name" required></div>
-    <div class="f"><label for="apellidos">Apellidos <span class="req">*</span></label><input id="apellidos" name="apellidos" autocomplete="family-name" required></div>
+    <div class="f"><label for="nombres">Nombres <span class="req">*</span></label><input id="nombres" name="nombres" autocomplete="given-name" maxlength="60" autocapitalize="words" required></div>
+    <div class="f"><label for="apellidos">Apellidos <span class="req">*</span></label><input id="apellidos" name="apellidos" autocomplete="family-name" maxlength="60" autocapitalize="words" required></div>
    </div>
    <div class="row">
     <div class="f"><label for="tipo_doc">Tipo de documento <span class="req">*</span></label>
      <select id="tipo_doc" name="tipo_doc" required><option value="CC">Cédula de ciudadanía</option><option value="TI">Tarjeta de identidad</option><option value="CE">Cédula de extranjería</option><option value="PPT">Permiso por Protección Temporal</option></select></div>
-    <div class="f"><label for="documento">Número de documento <span class="req">*</span></label><input id="documento" name="documento" inputmode="numeric" pattern="[0-9A-Za-z]{5,15}" required></div>
+    <div class="f"><label for="documento">Número de documento <span class="req">*</span></label><input id="documento" name="documento" inputmode="numeric" maxlength="14" placeholder="Solo números" required></div>
    </div>
    <div class="row">
-    <div class="f"><label for="celular">Celular / WhatsApp <span class="req">*</span></label><input id="celular" name="celular" type="tel" inputmode="tel" autocomplete="tel" placeholder="300 123 4567" pattern="[0-9 +]{10,15}" required></div>
-    <div class="f"><label for="correo">Correo electrónico</label><input id="correo" name="correo" type="email" autocomplete="email"></div>
+    <div class="f"><label for="celular">Celular / WhatsApp <span class="req">*</span></label><input id="celular" name="celular" type="tel" inputmode="tel" autocomplete="tel" placeholder="300 123 4567" maxlength="18" required></div>
+    <div class="f"><label for="correo">Correo electrónico</label><input id="correo" name="correo" type="email" autocomplete="email" maxlength="80" placeholder="Opcional"></div>
    </div>
    <div class="row">
     <div class="f"><label for="municipio">Municipio <span class="req">*</span></label>
      <select id="municipio" name="municipio" required><option>Maicao</option><option>Uribia</option><option>Manaure</option><option>Riohacha</option><option>Otro municipio</option></select></div>
-    <div class="f"><label for="barrio">Barrio, corregimiento o comunidad <span class="req">*</span></label><input id="barrio" name="barrio" required></div>
+    <div class="f"><label for="barrio">Barrio, corregimiento o comunidad <span class="req">*</span></label><input id="barrio" name="barrio" maxlength="80" required></div>
    </div>
    <div class="f"><label for="actividad">¿A qué te dedicas? <span class="req">*</span></label>
     <select id="actividad" name="actividad" required></select>
@@ -299,22 +299,58 @@ const frm = $("frm"), err = $("err");
 $("modo").textContent = CONFIG.ENDPOINT ? "Tus datos se guardan de forma segura en el registro del movimiento."
   : "Modo demostración: las inscripciones aún no se guardan.";
 const clean = v => String(v || "").trim().replace(/\s+/g, " ");
-frm.addEventListener("input", e => e.target.classList.remove("invalid"));
+const digits = v => String(v || "").replace(/\D/g, "");
+const title = v => clean(v).toLowerCase().replace(/(^|[\s'-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+const NAME = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]+$/;
+const DOC = { CC: [6, 10, "La cédula debe tener entre 6 y 10 dígitos."], TI: [10, 11, "La tarjeta de identidad debe tener 10 u 11 dígitos."],
+  CE: [6, 10, "La cédula de extranjería debe tener entre 6 y 10 dígitos."], PPT: [6, 10, "El número del PPT debe tener entre 6 y 10 dígitos."] };
+/* Cada regla devuelve [valor normalizado, mensaje de error o ""] */
+const RULES = {
+  nombres: v => { v = title(v); return [v, !v ? "Escribe tus nombres." : !NAME.test(v) || (v.match(/\p{L}/gu) || []).length < 2 ? "Usa solo letras (mínimo 2)." : ""]; },
+  apellidos: v => { v = title(v); return [v, !v ? "Escribe tus apellidos." : !NAME.test(v) || (v.match(/\p{L}/gu) || []).length < 2 ? "Usa solo letras (mínimo 2)." : ""]; },
+  documento: v => { const raw = clean(v), d = digits(v), [mn, mx, msg] = DOC[$("tipo_doc").value] || DOC.CC;
+    if (!raw) return [d, "Escribe tu número de documento."];
+    if (/[^\d.\s-]/.test(raw)) return [d, "Escribe solo números, sin letras."];
+    if (d.length < mn || d.length > mx) return [d, msg];
+    if (/^0/.test(d) || /^(\d)\1+$/.test(d)) return [d, "Revisa el número: no parece un documento válido."];
+    return [d, ""]; },
+  celular: v => { let d = digits(v);
+    if (!d) return ["", "Escribe tu celular o WhatsApp."];
+    if (d.length === 12 && d.startsWith("57")) d = d.slice(2);
+    if (d.length === 10 && d.startsWith("3")) return [d, ""];
+    if (d.length === 12 && d.startsWith("584")) return ["+" + d, ""];
+    return [d, "Celular colombiano de 10 dígitos que empiece por 3 (o +58 si es de Venezuela)."]; },
+  correo: v => { v = clean(v).toLowerCase(); return [v, v && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) ? "Revisa el correo (ejemplo: nombre@gmail.com) o déjalo vacío." : ""]; },
+  barrio: v => { v = clean(v); return [v, v.length < 3 || !/[\p{L}\d]/u.test(v) ? "Escribe tu barrio, corregimiento o comunidad." : ""]; },
+  actividad: v => [v, v ? "" : "Elige la opción que más se parezca a lo que haces."],
+  autoriza: (v, el) => [el.checked ? "Sí" : "", el.checked ? "" : "Debes autorizar el tratamiento de tus datos para inscribirte."]
+};
+const touched = new Set();
+function check(id, show) {
+  const el = $(id), [val, msg] = RULES[id](el.value, el);
+  if (show) {
+    let m = $("e-" + id);
+    if (!m) { m = document.createElement("small"); m.className = "ferr"; m.id = "e-" + id; m.setAttribute("aria-live", "polite");
+      (id === "autoriza" ? el.closest("label") : el).insertAdjacentElement("afterend", m); el.setAttribute("aria-describedby", m.id); }
+    m.textContent = msg; el.classList.toggle("invalid", !!msg); el.setAttribute("aria-invalid", msg ? "true" : "false");
+  }
+  return [val, msg];
+}
+for (const id in RULES) {
+  const el = $(id);
+  el.addEventListener("blur", () => { if (el.value || touched.has(id)) { touched.add(id); check(id, true); } });
+  el.addEventListener(el.tagName === "SELECT" || el.type === "checkbox" ? "change" : "input", () => { if (touched.has(id)) check(id, true); });
+}
+$("tipo_doc").addEventListener("change", () => { if (touched.has("documento")) check("documento", true); });
+for (const id of ["nombres", "apellidos"]) $(id).addEventListener("blur", () => { const [v, m] = check(id, false); if (!m) $(id).value = v; });
 frm.addEventListener("submit", async e => {
   e.preventDefault(); err.textContent = "";
-  let bad = null;
-  for (const el of frm.querySelectorAll("[required]")) {
-    const ok = el.type === "checkbox" ? el.checked : clean(el.value) && el.checkValidity();
-    el.classList.toggle("invalid", !ok); if (!ok && !bad) bad = el;
-  }
-  if (bad) {
-    err.textContent = bad.id === "autoriza" ? "Debes autorizar el tratamiento de tus datos para inscribirte."
-      : bad.id === "celular" ? "Revisa el número de celular (10 dígitos)." : bad.id === "documento" ? "Revisa el número de documento."
-      : bad.id === "actividad" ? "Cuéntanos a qué te dedicas." : "Completa los campos marcados con *.";
-    bad.focus(); return;
-  }
+  const vals = {}; let bad = null;
+  for (const id in RULES) { touched.add(id); const [v, m] = check(id, true); vals[id] = v; if (m && !bad) bad = $(id); }
+  if (bad) { err.textContent = "Revisa los campos marcados en rojo."; bad.focus(); return; }
   const fd = new FormData(frm), data = new URLSearchParams();
-  for (const k of ["nombres", "apellidos", "tipo_doc", "documento", "celular", "correo", "municipio", "barrio", "actividad"]) data.append(k, clean(fd.get(k)));
+  for (const k of ["nombres", "apellidos", "documento", "celular", "correo", "barrio", "actividad"]) data.append(k, vals[k]);
+  data.append("tipo_doc", fd.get("tipo_doc")); data.append("municipio", fd.get("municipio"));
   const og = act.selectedOptions[0] && act.selectedOptions[0].parentElement;
   data.append("categoria", og && og.label ? og.label : "");
   data.append("participacion", fd.getAll("participacion").join(", "));
@@ -323,14 +359,14 @@ frm.addEventListener("submit", async e => {
   try {
     if (CONFIG.ENDPOINT) await fetch(CONFIG.ENDPOINT, { method: "POST", mode: "no-cors", body: data });
     else await new Promise(r => setTimeout(r, 600));
-    $("okTitle").textContent = "¡Bienvenido(a), " + clean(fd.get("nombres")).split(" ")[0] + "!";
+    $("okTitle").textContent = "¡Bienvenido(a), " + vals.nombres.split(" ")[0] + "!";
     frm.style.display = "none"; $("ok").style.display = "block";
     $("ok").scrollIntoView({ behavior: "smooth", block: "center" });
   } catch (x) {
     err.textContent = "No pudimos enviar tu inscripción. Revisa tu conexión e inténtalo de nuevo.";
   } finally { btn.disabled = false; btn.textContent = "Enviar inscripción"; }
 });
-$("otra").addEventListener("click", () => { frm.reset(); frm.style.display = ""; $("ok").style.display = "none"; $("nombres").focus(); });
+$("otra").addEventListener("click", () => { frm.reset(); touched.clear(); frm.querySelectorAll(".ferr").forEach(m => m.textContent = ""); frm.querySelectorAll(".invalid").forEach(x => x.classList.remove("invalid")); frm.style.display = ""; $("ok").style.display = "none"; $("nombres").focus(); });
 
 /* --- QR y compartir --- */
 const msg = $("msg"), urlIn = $("url");

@@ -52,6 +52,7 @@ tbody tr:nth-child(even){background:#fafbfe}
   <p class="muted">Acceso solo para personas autorizadas por la coordinación del movimiento.</p>
   <form id="lf"><input id="clave" type="password" autocomplete="current-password" placeholder="Escribe tu clave de acceso" aria-label="Clave de acceso"><button class="btn" style="width:100%">Entrar</button></form>
   <p class="err" id="lerr" role="alert"></p>
+  <a href="index.html" style="color:var(--azul);font-weight:700">← Volver a la página principal</a>
  </section>
 
  <section id="panel" hidden>
@@ -119,7 +120,7 @@ async function enter(clave) {
   } catch (e) { $("lerr").textContent = e.message || "No se pudo conectar."; }
 }
 $("lf").addEventListener("submit", e => { e.preventDefault(); const c = $("clave").value.trim(); if (c) enter(c); });
-$("salir").addEventListener("click", () => { try { sessionStorage.removeItem("ca_clave"); } catch {} location.reload(); });
+$("salir").addEventListener("click", () => { try { sessionStorage.removeItem("ca_clave"); } catch {} location.href = "index.html"; });
 $("rec").addEventListener("click", () => { let c = ""; try { c = sessionStorage.getItem("ca_clave") || ""; } catch {} enter(c); });
 
 const COL = n => DATA.columnas.indexOf(n);

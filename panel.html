@@ -82,7 +82,7 @@ tbody tr:nth-child(even){background:#fafbfe}
 </main>
 
 <script src="config.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script>
 {
 const CONFIG = window.CA_CONFIG || {};
@@ -153,12 +153,36 @@ function draw() {
   $("tb").innerHTML = rows.slice().reverse().map(r => "<tr>" + r.slice(0, -1).map(v => `<td>${esc(v)}</td>`).join("") + "</tr>").join("");
 }
 ["q", "fm", "fc"].forEach(id => $(id).addEventListener("input", () => DATA && draw()));
-$("xls").addEventListener("click", () => {
-  if (!window.XLSX) return alertMsg("No se pudo cargar el generador de Excel.");
-  const ws = XLSX.utils.aoa_to_sheet([DATA.columnas, ...filtered()]);
-  ws["!cols"] = DATA.columnas.map(c => ({ wch: Math.max(12, c.length + 4) }));
-  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Inscritos");
-  XLSX.writeFile(wb, "Inscritos-Ciudadania-Activa-" + new Date().toLocaleDateString("es-CO").replace(/\//g, "-") + ".xlsx");
+$("xls").addEventListener("click", async () => {
+  if (!window.ExcelJS) return alertMsg("No se pudo cargar el generador de Excel. Revisa tu conexión.");
+  const rows = filtered(), cols = DATA.columnas, n = cols.length, hoy = new Date();
+  const wb = new ExcelJS.Workbook(); wb.creator = "Ciudadanía Activa";
+  const ws = wb.addWorksheet("Inscritos", { views: [{ state: "frozen", ySplit: 4 }], pageSetup: { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
+  const fill = c => ({ type: "pattern", pattern: "solid", fgColor: { argb: c } });
+  const thin = { style: "thin", color: { argb: "FFD5DDD8" } };
+  // Fila 1: título · Fila 2: detalle · Fila 3: espacio · Fila 4: encabezados · Fila 5+: inscritos
+  ws.mergeCells(1, 1, 1, n); ws.mergeCells(2, 1, 2, n);
+  const t = ws.getCell(1, 1); t.value = "INSCRITOS — CIUDADANÍA ACTIVA · MAICAO, LA GUAJIRA";
+  t.font = { bold: true, size: 15, color: { argb: "FFFFFFFF" } }; t.fill = fill("FFC8102E"); t.alignment = { vertical: "middle", indent: 1 };
+  ws.getRow(1).height = 30;
+  const filtros = [$("fm").value && "Municipio: " + $("fm").value, $("fc").value && "Sector: " + $("fc").value, $("q").value.trim() && "Búsqueda: " + $("q").value.trim()].filter(Boolean);
+  const d = ws.getCell(2, 1); d.value = `${rows.length} inscritos · Generado el ${hoy.toLocaleString("es-CO")} · ${filtros.length ? filtros.join(" · ") : "Sin filtros"}`;
+  d.font = { italic: true, size: 10, color: { argb: "FF0B4D2C" } }; d.fill = fill("FFE9F6EF"); d.alignment = { indent: 1 };
+  const h = ws.getRow(4); h.values = cols; h.height = 30;
+  h.eachCell(c => { c.font = { bold: true, color: { argb: "FFFFFFFF" } }; c.fill = fill("FF00843D");
+    c.alignment = { vertical: "middle", horizontal: "center", wrapText: true }; c.border = { top: thin, left: thin, bottom: { style: "medium", color: { argb: "FF035A2C" } }, right: thin }; });
+  rows.forEach((r, i) => {
+    const row = ws.addRow(r.map(v => String(v ?? "")));
+    row.eachCell({ includeEmpty: true }, c => { c.border = { top: thin, left: thin, bottom: thin, right: thin }; c.alignment = { vertical: "middle" };
+      if (i % 2) c.fill = fill("FFF6F8F7"); });
+  });
+  [COL("Documento"), COL("Celular")].forEach(k => { if (k >= 0) ws.getColumn(k + 1).numFmt = "@"; });
+  ws.autoFilter = { from: { row: 4, column: 1 }, to: { row: 4 + rows.length, column: n } };
+  cols.forEach((c, k) => { const w = Math.max(c.length, ...rows.slice(0, 500).map(r => String(r[k] ?? "").length)); ws.getColumn(k + 1).width = Math.min(48, Math.max(12, w + 3)); });
+  const buf = await wb.xlsx.writeBuffer();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  a.download = "Inscritos-Ciudadania-Activa-" + hoy.toLocaleDateString("es-CO").replace(/\//g, "-") + ".xlsx";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 });
 function alertMsg(t) { $("cnt").textContent = t; }
 

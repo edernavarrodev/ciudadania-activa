@@ -357,8 +357,19 @@ frm.addEventListener("submit", async e => {
   data.append("autoriza", "Sí — " + new Date().toLocaleString("es-CO"));
   const btn = $("btnSend"); btn.disabled = true; btn.textContent = "Enviando…";
   try {
-    if (CONFIG.ENDPOINT) await fetch(CONFIG.ENDPOINT, { method: "POST", mode: "no-cors", body: data });
-    else await new Promise(r => setTimeout(r, 600));
+    if (CONFIG.ENDPOINT) {
+      let res;
+      try { res = await (await fetch(CONFIG.ENDPOINT, { method: "POST", body: data })).json(); }
+      catch (x) {   // si el navegador no deja leer la respuesta, se envía igual; la hoja rechaza duplicados
+        await fetch(CONFIG.ENDPOINT, { method: "POST", mode: "no-cors", body: data }); res = { ok: true };
+      }
+      if (res && res.duplicado) {
+        const m = $("e-documento"); if (m) m.textContent = "Este documento ya está inscrito en Ciudadanía Activa.";
+        $("documento").classList.add("invalid"); err.textContent = "Ya existe una inscripción con este número de documento.";
+        $("documento").focus(); return;
+      }
+      if (!res || res.ok === false) { err.textContent = "No pudimos registrar tu inscripción. Revisa los datos e inténtalo de nuevo."; return; }
+    } else await new Promise(r => setTimeout(r, 600));
     $("okTitle").textContent = "¡Bienvenido(a), " + vals.nombres.split(" ")[0] + "!";
     frm.style.display = "none"; $("ok").style.display = "block";
     $("ok").scrollIntoView({ behavior: "smooth", block: "center" });

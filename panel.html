@@ -65,7 +65,7 @@ tbody tr:nth-child(even){background:#fafbfe}
   </div>
   <div class="grid">
    <div class="box"><h2>Por municipio</h2><div id="g1"></div></div>
-   <div class="box"><h2>Por actividad económica</h2><div id="g2"></div></div>
+   <div class="box"><h2>Por sector u ocupación</h2><div id="g2"></div></div>
    <div class="box"><h2>Barrios con más inscritos</h2><div id="g3"></div></div>
   </div>
   <div class="tools">
@@ -93,7 +93,7 @@ let DATA = null;
 function sample() {   // datos de ejemplo solo para ver el panel (#demo)
   const n = ["Ana Pushaina", "Luis Epiayú", "María Uriana", "José Gómez", "Rosa Ipuana", "Carlos Brito", "Yuleidis Pana", "Andrés Mejía"];
   const b = ["San José", "Los Olivos", "El Carmen", "Centro", "La Floresta", "Villa Inés"], m = ["Maicao", "Maicao", "Maicao", "Uribia", "Manaure"];
-  const a = [["Comercio popular", "Tienda o pequeño establecimiento"], ["Servicios y oficios", "Transporte de pasajeros"], ["Producción y manufactura", "Confecciones y modistería"], ["Emprendimiento y economía digital", "Ventas por internet o redes sociales"], ["Comercio popular", "Comerciante / colmenero(a)"]];
+  const a = [["Economía popular", "Comercio popular"], ["Economía popular", "Servicios y oficios"], ["Economía popular", "Producción y manufactura"], ["Economía popular", "Emprendimiento y economía digital"], ["Otras ocupaciones", "Empleado(a)"]];
   const filas = Array.from({ length: 36 }, (_, i) => { const [nm, ap] = n[i % 8].split(" "), x = a[i % 5], d = new Date(Date.now() - i * 864e5 * .6);
     return [d.toISOString().slice(0, 10) + " 10:" + String(10 + i % 50).padStart(2, "0"), nm, ap, "CC", String(1120000000 + i * 7391), "300" + String(1234567 + i * 113), "", m[i % 5], b[i % 6], x[0], x[1], "Voluntariado", "Sí"]; });
   return { ok: true, quien: "Ejemplo", columnas: ["Fecha registro", "Nombres", "Apellidos", "Tipo doc", "Documento", "Celular", "Correo", "Municipio", "Barrio / comunidad", "Categoría económica", "Actividad", "Participación", "Autorización datos"], filas, generado: new Date().toISOString() };
@@ -131,13 +131,13 @@ function bars(el, list, color) {
 function setup() {
   const opt = (lbl, list) => `<option value="">${lbl}</option>` + list.map(([k]) => `<option>${esc(k)}</option>`).join("");
   $("fm").innerHTML = opt("Todos los municipios", counts(DATA.filas, COL("Municipio")));
-  $("fc").innerHTML = opt("Todas las actividades", counts(DATA.filas, COL("Categoría económica")));
+  $("fc").innerHTML = opt("Todos los sectores", counts(DATA.filas, COL("Actividad")));
   $("th").innerHTML = "<tr>" + DATA.columnas.slice(0, -1).map(c => `<th>${esc(c)}</th>`).join("") + "</tr>";
   $("gen").textContent = "Actualizado: " + new Date(DATA.generado).toLocaleString("es-CO") + (DEMO ? " · datos de ejemplo" : "");
 }
 function filtered() {
   const q = $("q").value.trim().toLowerCase(), fm = $("fm").value, fc = $("fc").value;
-  return DATA.filas.filter(r => (!fm || r[COL("Municipio")] === fm) && (!fc || r[COL("Categoría económica")] === fc) && (!q || r.join(" ").toLowerCase().includes(q)));
+  return DATA.filas.filter(r => (!fm || r[COL("Municipio")] === fm) && (!fc || r[COL("Actividad")] === fc) && (!q || r.join(" ").toLowerCase().includes(q)));
 }
 function draw() {
   const all = DATA.filas, rows = filtered(), wk = Date.now() - 7 * 864e5;
@@ -146,7 +146,7 @@ function draw() {
   $("k3").textContent = all.filter(r => Date.parse(String(r[0]).replace(" ", "T")) >= wk).length;
   $("k4").textContent = new Set(all.map(r => String(r[COL("Barrio / comunidad")]).trim().toLowerCase())).size;
   bars("g1", counts(rows, COL("Municipio")), "var(--azul)");
-  bars("g2", counts(rows, COL("Categoría económica")), "var(--verde)");
+  bars("g2", counts(rows, COL("Actividad")), "var(--verde)");
   bars("g3", counts(rows, COL("Barrio / comunidad")).slice(0, 8), "var(--ama)");
   $("cnt").textContent = rows.length === all.length ? `${all.length} inscritos` : `${rows.length} de ${all.length} inscritos con este filtro`;
   $("tb").innerHTML = rows.slice().reverse().map(r => "<tr>" + r.slice(0, -1).map(v => `<td>${esc(v)}</td>`).join("") + "</tr>").join("");

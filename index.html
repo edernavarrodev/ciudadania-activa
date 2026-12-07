@@ -132,7 +132,7 @@ a{color:inherit}.btn{display:inline-flex;align-items:center;justify-content:cent
   <p>Construiremos mecanismos permanentes para que las comunidades participen en los planes de desarrollo, sigan su ejecución, ejerzan control social y exijan transparencia.</p>
   <p class="big">Transformar la inconformidad en organización, la organización en participación y la participación en poder ciudadano.</p></article>
  <article><p class="lbl">VISIÓN</p>
-  <p>Ser una fuerza política y ciudadana líder en La Guajira, con especial presencia en Maicao, Uribia y Manaure, reconocida por representar de manera permanente a las comunidades e impulsar un desarrollo basado en la economía popular, la participación democrática y la inclusión social.</p>
+  <p>Ser una fuerza política y ciudadana líder en La Guajira, con especial presencia en Maicao, reconocida por representar de manera permanente a las comunidades e impulsar un desarrollo basado en la economía popular, la participación democrática y la inclusión social.</p>
   <p>Territorios donde quienes trabajan en la economía popular sean reconocidos como actores fundamentales del desarrollo, no solo como población vulnerable.</p>
   <p class="big">Que la gente no sea convocada solo para votar, sino para gobernar, participar, proponer y decidir.</p></article>
 </div></section>
@@ -200,11 +200,8 @@ fieldset{border:0;padding:0;margin:0 0 16px}
     <div class="f"><label for="celular">Celular / WhatsApp <span class="req">*</span></label><input id="celular" name="celular" type="tel" inputmode="tel" autocomplete="tel" placeholder="300 123 4567" maxlength="18" required></div>
     <div class="f"><label for="correo">Correo electrónico</label><input id="correo" name="correo" type="email" autocomplete="email" maxlength="80" placeholder="Opcional"></div>
    </div>
-   <div class="row">
-    <div class="f"><label for="municipio">Municipio <span class="req">*</span></label>
-     <select id="municipio" name="municipio" required><option>Maicao</option><option>Uribia</option><option>Manaure</option><option>Riohacha</option><option>Otro municipio</option></select></div>
-    <div class="f"><label for="barrio">Barrio, corregimiento o comunidad <span class="req">*</span></label><input id="barrio" name="barrio" maxlength="80" required></div>
-   </div>
+   <input type="hidden" id="municipio" name="municipio" value="Maicao">
+   <div class="f"><label for="barrio">Barrio, corregimiento o comunidad en Maicao <span class="req">*</span></label><input id="barrio" name="barrio" maxlength="80" required></div>
    <div class="f"><label for="actividad">¿A qué te dedicas? <span class="req">*</span></label>
     <select id="actividad" name="actividad" required></select>
     <span class="hint">Elige el sector que más se parezca a tu trabajo u oficio.</span></div>

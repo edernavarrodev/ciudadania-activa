@@ -2,8 +2,9 @@
  * Ciudadanía Activa — registro de inscripciones y panel de consulta (Google Apps Script)
  *
  * INSTALACIÓN (una sola vez):
- * 1. Crea una Hoja de cálculo de Google, por ejemplo "Inscritos Ciudadanía Activa".
- * 2. Menú Extensiones > Apps Script. Borra lo que haya y pega este archivo completo. Guarda.
+ * 1. Entra a script.google.com con la cuenta dueña de la hoja > Nuevo proyecto
+ *    (o, desde la hoja, Extensiones > Apps Script).
+ * 2. Borra lo que haya y pega este archivo completo. Guarda.
  * 3. Implementar > Nueva implementación > ⚙ Tipo: Aplicación web.
  *      Ejecutar como: Yo   |   Quién tiene acceso: Cualquier usuario
  * 4. Autoriza los permisos y copia la URL que termina en /exec.
@@ -16,13 +17,19 @@
  *
  * Si cambias este código: Implementar > Administrar implementaciones > ✏ > Versión: Nueva > Implementar.
  */
+// ID de la hoja "Inscritos - Ciudadanía Activa". Permite usar este código también como proyecto independiente (script.google.com).
+const SPREADSHEET_ID = '1mNMblyBWj0D-0uUgamTpFGfwFidycsaPxyh8nONzhus';
 const SHEET_NAME = 'Inscripciones';
 const HEADERS = ['Fecha registro', 'Nombres', 'Apellidos', 'Tipo doc', 'Documento', 'Celular', 'Correo',
   'Municipio', 'Barrio / comunidad', 'Categoría económica', 'Actividad', 'Participación', 'Autorización datos'];
 const DOC_COL = 5;
 
+function book_() {
+  return SPREADSHEET_ID ? SpreadsheetApp.openById(SPREADSHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+}
+
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = book_();
   const sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
   if (sh.getLastRow() === 0) {
     sh.appendRow(HEADERS);
@@ -72,7 +79,7 @@ function doGet(e) {
 function autorizado_(clave) {
   if (clave.length < 6) return null;
   // 1) Pestaña "Claves" de la hoja: columnas Nombre | Clave | Activa (Sí/No). Se puede editar desde la app del celular.
-  const ks = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Claves');
+  const ks = book_().getSheetByName('Claves');
   if (ks && ks.getLastRow() > 1) {
     const rows = ks.getRange(2, 1, ks.getLastRow() - 1, 3).getValues();
     for (const r of rows) {

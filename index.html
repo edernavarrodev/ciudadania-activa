@@ -283,9 +283,9 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* --- Sectores de la economía popular (sección Propuesta y formulario) --- */
-const SECTORES = ["Comercio popular", "Producción y manufactura", "Servicios y oficios", "Economía campesina y agropecuaria", "Economía asociativa y comunitaria", "Emprendimiento y economía digital"];
+const SECTORES = ["Comercio popular", "Producción y manufactura", "Servicios y oficios", "Economía campesina y agropecuaria", "Economía asociativa y comunitaria", "Emprendimiento y economía digital", "Economía de frontera", "Economía circular"];
 const OTRAS = ["Empleado(a)", "Empresario(a)", "Profesional", "Estudiante", "Líder comunitario(a)", "Hogar", "Otra ocupación"];
-const COLORS = ["#c8102e", "#00843d", "#8e0a21", "#035a2c", "#e0435a", "#2fa463"];
+const COLORS = ["#c8102e", "#00843d", "#8e0a21", "#035a2c", "#e0435a", "#2fa463", "#c8102e", "#00843d"];
 $("sect").innerHTML = SECTORES.map((s, i) => `<span style="--c:${COLORS[i]}">${esc(s)}</span>`).join("");
 const act = $("actividad");
 act.innerHTML = '<option value="">Selecciona una opción</option>' +
